@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multicam U15</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#fff;font:15px/1.3 Arial,Helvetica,sans-serif;overflow:hidden}
+body{display:grid;place-items:center}
+#g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:min(100vw,calc(100vh * 8 / 3));aspect-ratio:8/3;gap:3px;background:#333}
+.t{position:relative;background:#000;overflow:hidden}
+.t iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#000;padding:5px 14px;font-weight:bold;font-size:clamp(11px,1.4vw,20px);white-space:nowrap;pointer-events:none}
+.cap b{color:#e61e1e;margin:0 .6em}
+.yt{position:absolute;top:8px;right:8px;z-index:2;background:#e61e1e;color:#fff;font-weight:bold;font-size:clamp(11px,1.1vw,15px);padding:6px 12px;border-radius:6px;text-decoration:none;box-shadow:0 1px 4px #0008}
+.yt:hover,.yt:focus-visible{background:#ff3b3b;outline:2px solid #fff}
+.none{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;text-align:center;padding:20px}
+#info{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;background:#111;text-align:center;padding:16px}
+#vivo{background:#e61e1e;color:#fff;border:0;border-radius:8px;font:bold clamp(13px,1.3vw,18px) Arial,Helvetica,sans-serif;padding:10px 18px;cursor:pointer;box-shadow:0 1px 4px #0008}
+#vivo:hover,#vivo:focus-visible{background:#ff3b3b;outline:2px solid #fff}
+#clock{font-size:clamp(28px,5vw,72px);font-weight:bold;font-variant-numeric:tabular-nums}
+#list{font-size:clamp(11px,1.1vw,15px);color:#ccc;line-height:1.5}
+#list span{color:#e61e1e;font-weight:bold}
+@media(max-width:700px){body{display:block}#g{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:56.25vw;width:100vw;aspect-ratio:auto}html,body{overflow:auto}#info{min-height:40vw}}
+</style></head><body>
+<div id="g"></div>
+<script>
+{
+const P = [{"d": "18/12", "h": "10:00", "c": "MORA", "k": "MORA1", "p": "Valencia Basket Club - El Palo Málaga", "v": "RfPRsAPvHn0"}, {"d": "18/12", "h": "10:00", "c": "RUBI", "k": "RUBI1", "p": "Casademont Zaragoza - C.B. Alcalá - Caja'87", "v": "jYl0HAu7Zjk"}, {"d": "18/12", "h": "10:00", "c": "ALCA", "k": "ALCA1", "p": "Elx Basket Academy - NB Torrent", "v": "PojsDKkttIo"}, {"d": "18/12", "h": "10:00", "c": "MANZ", "k": "MANZ1", "p": "Movistar Estudiantes - EM El Olivar", "v": "x4dZkEVzDLs"}, {"d": "18/12", "h": "10:00", "c": "SARR", "k": "SARR1", "p": "Valencia Basket Club - Distrito Olímpico", "v": "nZFJalQXtn4"}, {"d": "18/12", "h": "12:00", "c": "MORA", "k": "MORA2", "p": "Unicaja Málaga - CB L'Horta Godella", "v": "xmcASCSNNyk"}, {"d": "18/12", "h": "12:00", "c": "RUBI", "k": "RUBI2", "p": "Joventut Badalona - Movistar Estudiantes", "v": "Q9kwG1ut2LA"}, {"d": "18/12", "h": "12:00", "c": "ALCA", "k": "ALCA2", "p": "CB L'Horta Godella - El Palo Málaga", "v": "z-4OmPGbscA"}, {"d": "18/12", "h": "12:00", "c": "MANZ", "k": "MANZ2", "p": "Joventut Badalona - Stadium Casablanca", "v": "UudbD2eVaSY"}, {"d": "18/12", "h": "12:00", "c": "SARR", "k": "SARR2", "p": "FCB Granada - La Salle Teruel", "v": "__Kct_eWoYk"}, {"d": "18/12", "h": "14:00", "c": "MORA", "k": "MORA3", "p": "Unicaja Málaga - EM El Olivar", "v": "ycw-RkdE6VE"}, {"d": "18/12", "h": "14:00", "c": "RUBI", "k": "RUBI3", "p": "Velabasket Academy - CB Jovens L'Eliana", "v": "1lIZ1ZGXQO4"}, {"d": "18/12", "h": "16:00", "c": "MORA", "k": "MORA4", "p": "Valencia Basket Club - Distrito Olímpico", "v": "rnxWoS3ulek"}, {"d": "18/12", "h": "16:00", "c": "RUBI", "k": "RUBI4", "p": "Casademont Zaragoza - Elx Basket Academy", "v": "S_xFEdBya9A"}, {"d": "18/12", "h": "17:00", "c": "ALCA", "k": "ALCA3", "p": "C.B. Alcalá - Caja'87 - NB Torrent", "v": "ZzP9Wv8qeR8"}, {"d": "18/12", "h": "17:00", "c": "MANZ", "k": "MANZ3", "p": "Movistar Estudiantes - CB Jovens L'Eliana", "v": "Sl4sDZO5unI"}, {"d": "18/12", "h": "17:00", "c": "SARR", "k": "SARR3", "p": "Distrito Olímpico - La Salle Teruel", "v": "p13_KtDSyjw"}, {"d": "18/12", "h": "18:00", "c": "MORA", "k": "MORA5", "p": "Unicaja Málaga - La Salle Teruel", "v": "LY5C7LcHU4g"}, {"d": "18/12", "h": "18:00", "c": "RUBI", "k": "RUBI5", "p": "Joventut Badalona - CB L'Horta Godella", "v": "cYvDV2oaGcM"}, {"d": "18/12", "h": "19:00", "c": "ALCA", "k": "ALCA4", "p": "Movistar Estudiantes - El Palo Málaga", "v": "6-sSfhJD9iw"}, {"d": "18/12", "h": "19:00", "c": "MANZ", "k": "MANZ4", "p": "Joventut Badalona - Velabasket Academy", "v": "zuZGrObQYWo"}, {"d": "18/12", "h": "19:00", "c": "SARR", "k": "SARR4", "p": "Valencia Basket Club - FCB Granada", "v": "8e0pIEElG14"}, {"d": "18/12", "h": "20:00", "c": "MORA", "k": "MORA6", "p": "Unicaja Málaga - Velabasket Academy", "v": "wDiyBWZs0A0"}, {"d": "18/12", "h": "20:00", "c": "RUBI", "k": "RUBI6", "p": "EM El Olivar - CB Jovens L'Eliana", "v": "59_IkbicRPc"}, {"d": "19/12", "h": "10:00", "c": "MORA", "k": "MORA1D2", "p": "EM El Olivar - CB Jovens L'Eliana", "v": "wcyiaiui_pE"}, {"d": "19/12", "h": "10:00", "c": "RUBI", "k": "RUBI1D2", "p": "Stadium Casablanca - Velabasket Academy", "v": "HSXMQ_GJJZ8"}, {"d": "19/12", "h": "10:00", "c": "ALCA", "k": "ALCA1D2", "p": "Casademont Zaragoza - NB Torrent", "v": "Ggatq_8VpAo"}, {"d": "19/12", "h": "10:00", "c": "MANZ", "k": "MANZ1D2", "p": "Distrito Olímpico - El Palo Málaga", "v": "FCdQLxGgvhs"}, {"d": "19/12", "h": "10:00", "c": "SARR", "k": "SARR1D2", "p": "CB L'Horta Godella - La Salle Teruel", "v": "O7_OFktlxVI"}, {"d": "19/12", "h": "12:00", "c": "MORA", "k": "MORA2D2", "p": "Valencia Basket Club - La Salle Teruel", "v": "mtVyoO6B2GE"}, {"d": "19/12", "h": "12:00", "c": "RUBI", "k": "RUBI2D2", "p": "Elx Basket Academy - C.B. Alcalá - Caja'87", "v": "cG0ZiNtasgo"}, {"d": "19/12", "h": "12:00", "c": "ALCA", "k": "ALCA2D2", "p": "Distrito Olímpico - FCB Granada", "v": "YXkOai9y5l8"}, {"d": "19/12", "h": "12:00", "c": "MANZ", "k": "MANZ2D2", "p": "Movistar Estudiantes - CB L'Horta Godella", "v": "ZDCFYxd4x2k"}, {"d": "19/12", "h": "12:00", "c": "SARR", "k": "SARR2D2", "p": "Joventut Badalona - El Palo Málaga", "v": "xgC7GR3pAA8"}, {"d": "19/12", "h": "14:00", "c": "MORA", "k": "MORA3D2", "p": "Unicaja Málaga - CB Jovens L'Eliana", "v": "MAKiOGgXaoA"}, {"d": "19/12", "h": "14:00", "c": "RUBI", "k": "RUBI3D2", "p": "EM El Olivar - Velabasket Academy", "v": "DZJZs2iwOWM"}, {"d": "19/12", "h": "16:00", "c": "MORA", "k": "MORA4D2", "p": "Fem. 1º A-1º B (por determinar)", "v": "ZaP5Aw2EAm4"}, {"d": "19/12", "h": "16:00", "c": "RUBI", "k": "RUBI4D2", "p": "Fem. 1º C-1º D (por determinar)", "v": "_4zwDMJ0amQ"}, {"d": "19/12", "h": "16:00", "c": "ALCA", "k": "ALCA3D2", "p": "Fem. 2º A-2º B (por determinar)", "v": "tZGedJ6iNMA"}, {"d": "19/12", "h": "16:00", "c": "SARR", "k": "SARR3D2", "p": "Fem. 2º C-2º D (por determinar)", "v": "VvmEqaHmUEI"}, {"d": "19/12", "h": "17:00", "c": "MANZ", "k": "MANZ3D2", "p": "Fem. 3º A-3º B (por determinar)", "v": "QYeuTPmGayE"}, {"d": "19/12", "h": "18:00", "c": "MORA", "k": "MORA5D2", "p": "Masc. 1º A-1º B (por determinar)", "v": "HH0raNFwNL4"}, {"d": "19/12", "h": "18:00", "c": "RUBI", "k": "RUBI5D2", "p": "Masc. 2º A-2º B (por determinar)", "v": "mSqzLdFzEA8"}, {"d": "19/12", "h": "18:00", "c": "ALCA", "k": "ALCA4D2", "p": "Masc. 3º A-3º B (por determinar)", "v": "tVYb_BOj11o"}, {"d": "19/12", "h": "18:00", "c": "SARR", "k": "SARR4D2", "p": "Fem. 3º C-3º D (por determinar)", "v": "5jcJnVCS8dI"}, {"d": "19/12", "h": "19:00", "c": "MANZ", "k": "MANZ4D2", "p": "Masc. 4º A-4º B (por determinar)", "v": "rMcDbkwa6E4"}, {"d": "19/12", "h": "20:00", "c": "MORA", "k": "MORA6D2", "p": "Masc. 1º C-1º D (por determinar)", "v": "j8z9v6LNce4"}, {"d": "19/12", "h": "20:00", "c": "RUBI", "k": "RUBI6D2", "p": "Masc. 2º C-2º D (por determinar)", "v": "JhI03i7x8Ks"}, {"d": "19/12", "h": "20:00", "c": "ALCA", "k": "ALCA5D2", "p": "Masc. 3º C-3º D (por determinar)", "v": "YSmBF5RK5bo"}, {"d": "19/12", "h": "20:00", "c": "SARR", "k": "SARR5D2", "p": "Masc. 4º C-4º D (por determinar)", "v": "slR6tV5I9WI"}, {"d": "20/12", "h": "09:00", "c": "MORA", "k": "MORA1D3", "p": "Fem. 7º-8º (por determinar)", "v": "sB_ZpI6nvhU"}, {"d": "20/12", "h": "09:00", "c": "RUBI", "k": "RUBI1D3", "p": "Masc. 9º-10º (por determinar)", "v": "4NrcsoQhmrw"}, {"d": "20/12", "h": "09:00", "c": "ALCA", "k": "ALCA1D3", "p": "Masc. 7º-8º (por determinar)", "v": "4iRbizuZ3e8"}, {"d": "20/12", "h": "09:00", "c": "MANZ", "k": "MANZ1D3", "p": "Masc. 11º-12º (por determinar)", "v": "wwRWlwAvUYo"}, {"d": "20/12", "h": "09:00", "c": "SARR", "k": "SARR1D3", "p": "Masc. 13º-14º (por determinar)", "v": "-WeDXIMWgDI"}, {"d": "20/12", "h": "11:00", "c": "MORA", "k": "MORA2D3", "p": "Fem. FINAL (por determinar)", "v": "FV3bDcLZeDE"}, {"d": "20/12", "h": "11:00", "c": "RUBI", "k": "RUBI2D3", "p": "Fem. 3º-4º (por determinar)", "v": "CRGqUmWpnSg"}, {"d": "20/12", "h": "11:00", "c": "ALCA", "k": "ALCA2D3", "p": "Masc. 5º-6º (por determinar)", "v": "s0CmtTBz8z4"}, {"d": "20/12", "h": "11:00", "c": "MANZ", "k": "MANZ2D3", "p": "Fem. 5º-6º (por determinar)", "v": "pVVEo0BkTPo"}, {"d": "20/12", "h": "11:00", "c": "SARR", "k": "SARR2D3", "p": "Masc. 15º-16º (por determinar)", "v": "BAOxGHGJ7lU"}, {"d": "20/12", "h": "13:00", "c": "MORA", "k": "MORA3D3", "p": "Masc. FINAL (por determinar)", "v": "sbmax49H0hc"}, {"d": "20/12", "h": "13:00", "c": "RUBI", "k": "RUBI3D3", "p": "Masc. 3º-4º (por determinar)", "v": "ZrEc9hUDhO0"}, {"d": "20/12", "h": "13:00", "c": "MANZ", "k": "MANZ3D3", "p": "Fem. 11º-12º (por determinar)", "v": "zhZ6Oaqg3pQ"}, {"d": "20/12", "h": "13:00", "c": "SARR", "k": "SARR3D3", "p": "Fem. 9º-10º (por determinar)", "v": "3KTmxo5Dnm8"}];
+const S = [['ALCA','Alcalá de la Selva','Jonathan'],['MANZ','Manzanera','Sergio'],['MORA','Mora de Rubielos','Ahinoha'],['RUBI','Rubielos de Mora','Elena'],['SARR','Sarrión','Raúl']];
+const g = document.getElementById('g'), cur = {};
+const pad = n => String(n).padStart(2, '0');
+// Orden en pantalla: arriba Alcalá, Manzanera y el reloj; abajo Rubielos, Sarrión y Mora
+['ALCA', 'MANZ', 'INFO', 'RUBI', 'SARR', 'MORA'].forEach(k => {
+  if (k === 'INFO') { g.insertAdjacentHTML('beforeend', '<div id="info"><button id="vivo" type="button">⟳ Todos en directo</button><div id="clock"></div><div id="list"></div></div>'); return; }
+  const [c, n, o] = S.find(s => s[0] === k);
+  g.insertAdjacentHTML('beforeend', `<div class="t" id="t${c}"><div class="cap">${n.toUpperCase()}<b>${o.toUpperCase()}</b><i id="h${c}"></i></div></div>`);
+});
+// Partido de cada sede: el último que ya ha empezado. Pasa al siguiente (su sala de espera del directo) en cuanto
+// el actual termina: estado.json, que actualiza cada control (emisión terminada en YouTube o final visto en el mosaico).
+let fin = new Set();
+async function leerEstado() { try { fin = new Set((await (await fetch('estado.json', { cache: 'no-store' })).json()).terminados || []); } catch (e) {} }
+const mins = h => +h.slice(0, 2) * 60 + +h.slice(3);
+function pick(c, now) {
+  const d = pad(now.getDate()) + '/' + pad(now.getMonth() + 1), hm = now.getHours() * 60 + now.getMinutes();
+  const hoy = P.filter(p => p.d === d && p.c === c && p.v).sort((a, b) => a.h.localeCompare(b.h));
+  let i = -1;
+  hoy.forEach((p, j) => { if (mins(p.h) <= hm) i = j; });
+  if (i < 0) return hoy[0] || null;
+  const sig = hoy[i + 1];
+  if (sig && fin.has(hoy[i].k)) return sig;
+  return hoy[i];
+}
+function tick() {
+  const now = new Date(), hhmm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  document.getElementById('clock').textContent = hhmm;
+  const lines = [];
+  S.forEach(([c, n, o]) => {
+    document.getElementById('h' + c).textContent = hhmm;
+    const p = pick(c, now), t = document.getElementById('t' + c), k = p ? p.v : '';
+    if (cur[c] !== k) {
+      cur[c] = k;
+      t.querySelectorAll('iframe,.none,.yt').forEach(e => e.remove());
+      if (p) {
+        const f = document.createElement('iframe'); f.src = `https://www.youtube.com/embed/${p.v}?autoplay=1&mute=1&playsinline=1&rel=0`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; t.prepend(f); }
+      else t.insertAdjacentHTML('afterbegin', '<div class="none">Sin partido hoy</div>');
+    }
+    if (p) lines.push(`<span>${o}</span> ${p.h} · ${p.p.replace(/[<>&]/g, '')}`);
+  });
+  document.getElementById('list').innerHTML = lines.join('<br>');
+}
+leerEstado().then(tick); setInterval(() => leerEstado().then(tick), 20000);
+// Botón «Todos en directo»: recarga los 5 reproductores, que vuelven a arrancar solos en el punto en vivo
+function aDirecto() {
+  document.querySelectorAll('.t iframe').forEach(f => { const u = new URL(f.src); u.searchParams.set('r', Date.now()); f.src = u.href; });
+}
+document.getElementById('vivo').addEventListener('click', aDirecto);
+// Al volver a esta pestaña o ventana (el navegador los pausa al salir), se ponen en directo solos
+let fuera = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) fuera = Date.now(); else if (fuera && Date.now() - fuera > 3000) aDirecto(); });
+// Si cambio la página en el PC, se recarga sola
+let firma = null;
+setInterval(async () => { try { const t = await (await fetch(location.href, { cache: 'no-store' })).text(); if (firma && t !== firma) location.reload(); firma = t; } catch (e) {} }, 30000);
+}
+</script></body></html>
