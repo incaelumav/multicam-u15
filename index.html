@@ -40,7 +40,7 @@ const g = document.getElementById('g'), cur = {};
 const pad = n => String(n).padStart(2, '0');
 // Orden en pantalla: arriba Alcalá, Manzanera y el reloj; abajo Rubielos, Sarrión y Mora
 ['ALCA', 'MANZ', 'INFO', 'RUBI', 'SARR', 'MORA'].forEach(k => {
-  if (k === 'INFO') { g.insertAdjacentHTML('beforeend', '<div id="info"><button id="vivo" type="button">⟳ Todos en directo</button><div id="clock"></div><div id="list"></div></div>'); return; }
+  if (k === 'INFO') { g.insertAdjacentHTML('beforeend', '<div id="info"><button id="vivo" type="button">🔴 En directo</button><div id="clock"></div><div id="list"></div></div>'); return; }
   const [c, n, o] = S.find(s => s[0] === k);
   g.insertAdjacentHTML('beforeend', `<div class="t" id="t${c}"><div class="cap">${n.toUpperCase()}<b>${o.toUpperCase()}</b><i id="h${c}"></i></div></div>`);
 });
