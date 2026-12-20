@@ -81,3 +81,4 @@ let firma = null;
 setInterval(async () => { try { const t = await (await fetch(location.href, { cache: 'no-store' })).text(); if (firma && t !== firma) location.reload(); firma = t; } catch (e) {} }, 30000);
 }
 </script></body></html>
+<!-- v 20261220-100029 -->
