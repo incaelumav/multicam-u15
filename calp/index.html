@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multicam Vila de Calp</title><meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#fff;font:15px/1.3 Arial,Helvetica,sans-serif;overflow:hidden}
+#g{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:3px;width:100vw;flex:1 1 auto;min-height:0}
+.t{flex:none;width:33vw;height:18.5vw}
+.t{position:relative;background:#000;overflow:hidden}
+.t iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#000;padding:5px 14px;font-weight:bold;font-size:clamp(11px,1.4vw,20px);white-space:nowrap;pointer-events:none}
+.cap b{color:#e61e1e;margin:0 .6em}
+.cap{color:#e61e1e}.cap i{color:#fff}
+.yt{position:absolute;top:8px;right:8px;z-index:2;background:#e61e1e;color:#fff;font-weight:bold;font-size:clamp(11px,1.1vw,15px);padding:6px 12px;border-radius:6px;text-decoration:none;box-shadow:0 1px 4px #0008}
+.yt:hover,.yt:focus-visible{background:#ff3b3b;outline:2px solid #fff}
+.none{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;text-align:center;padding:20px}
+#vivo{background:#e61e1e;color:#fff;border:0;border-radius:8px;font:bold clamp(13px,1.3vw,18px) Arial,Helvetica,sans-serif;padding:10px 18px;cursor:pointer;box-shadow:0 1px 4px #0008}
+#vivo:hover,#vivo:focus-visible{background:#ff3b3b;outline:2px solid #fff}
+#clock{font-size:calc(var(--th) * .5);font-weight:bold;font-variant-numeric:tabular-nums}
+#top{flex:none;width:100vw;height:var(--th);background:#000;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.4vw,40px);margin-bottom:var(--sep2)}
+#acab{align-self:center;color:#aaa;font-size:clamp(18px,3vw,40px);text-align:center;padding:20px}
+body{display:flex;flex-direction:column;align-items:center}
+:root{--bh:clamp(56px,11vh,120px);--sep:clamp(24px,6vh,64px);--th:clamp(48px,8vh,84px);--sep2:clamp(6px,1.5vh,16px)}
+@media(max-width:700px){html,body{overflow:auto}body{display:block}#top{position:sticky;top:0;z-index:3}#g{display:block}.t{width:100vw!important;height:56.25vw!important;margin-bottom:3px}}
+#esc{flex:none;width:100vw;height:var(--bh);background:#000;overflow:hidden;display:flex;align-items:center;margin-top:var(--sep)}
+#esc .pista{display:flex;align-items:center;width:max-content;animation:pasa 60s linear infinite}
+#esc img{height:calc(var(--bh) * .72);width:auto;margin:0 clamp(16px,2.4vw,40px);object-fit:contain}
+@keyframes pasa{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#esc .pista{animation-duration:180s}}
+@media(max-width:700px){body{display:block}#esc{position:sticky;bottom:0}}
+#esc img{background:#fff;border-radius:10px;padding:6px 10px}
+</style></head><body>
+<div id="top"><button id="vivo" type="button">🔴 En directo</button><div id="clock"></div></div>
+<div id="g"></div>
+<div id="esc" aria-label="Equipos del torneo"><div class="pista"><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""><img src="escudos/catalunya.png" alt=""><img src="escudos/madrid.png" alt=""><img src="escudos/aragon.png" alt=""><img src="escudos/fbcv.png" alt=""></div></div>
+<script>
+{
+const P = [{"d": "27/12", "h": "16:50", "c": "FEM", "k": "FEM1", "p": "Catalunya vs Madrid", "v": "O2WsrPszZKg"}, {"d": "27/12", "h": "16:50", "c": "MAS", "k": "MAS1", "p": "Aragón vs Comunitat Valenciana", "v": "taKe6AEaUBM"}, {"d": "27/12", "h": "19:05", "c": "FEM", "k": "FEM2", "p": "Comunitat Valenciana vs Aragón", "v": "WWFO5dzGn0o"}, {"d": "27/12", "h": "19:05", "c": "MAS", "k": "MAS2", "p": "Catalunya vs Madrid", "v": "BtOgtQMAU0A"}, {"d": "28/12", "h": "09:20", "c": "FEM", "k": "FEM3D2", "p": "3.º y 4.º puesto", "v": "TneZ3yt1Eq4"}, {"d": "28/12", "h": "09:20", "c": "MAS", "k": "MAS3D2", "p": "3.º y 4.º puesto", "v": "FMvbVKCHSuA"}, {"d": "28/12", "h": "11:50", "c": "FEM", "k": "FEM4D2", "p": "Final", "v": "YM2zk3vZhcg"}, {"d": "28/12", "h": "11:50", "c": "MAS", "k": "MAS4D2", "p": "Final", "v": "qSgR8tU0gak"}];
+const S = [['FEM','Femenino',''],['MAS','Masculino','']];
+const g = document.getElementById('g'), cur = {};
+const pad = n => String(n).padStart(2, '0');
+// Orden en pantalla: Alcalá, Manzanera, Rubielos, Sarrión y Mora. El botón y el reloj van en la barra de arriba
+['FEM', 'MAS'].forEach(k => {
+  const [c, n, o] = S.find(s => s[0] === k);
+  g.insertAdjacentHTML('beforeend', `<div class="t" id="t${c}"><div class="cap">${n.toUpperCase()}<i id="h${c}" style="margin-left:.6em"></i></div></div>`);
+});
+// Partido de cada sede: el último que ya ha empezado. Pasa al siguiente (su sala de espera del directo) en cuanto
+// el actual termina: estado.json, que actualiza cada control (emisión terminada en YouTube o final visto en el mosaico).
+let fin = new Set();
+async function leerEstado() { try { fin = new Set((await (await fetch('estado.json', { cache: 'no-store' })).json()).terminados || []); } catch (e) {} }
+const mins = h => +h.slice(0, 2) * 60 + +h.slice(3);
+function pick(c, now) {
+  const d = pad(now.getDate()) + '/' + pad(now.getMonth() + 1), hm = now.getHours() * 60 + now.getMinutes();
+  const hoy = P.filter(p => p.d === d && p.c === c && p.v).sort((a, b) => a.h.localeCompare(b.h));
+  let i = -1;
+  hoy.forEach((p, j) => { if (mins(p.h) <= hm) i = j; });
+  if (i < 0) return hoy[0] || null;
+  const sig = hoy[i + 1];
+  if (sig && fin.has(hoy[i].k)) return sig;
+  return hoy[i];
+}
+// Sede acabada: no tiene partidos hoy, o su último partido del día ya ha terminado. Se quita del mosaico
+function acabada(c, now) {
+  const d = pad(now.getDate()) + '/' + pad(now.getMonth() + 1);
+  const hoy = P.filter(p => p.d === d && p.c === c && p.v).sort((a, b) => a.h.localeCompare(b.h));
+  return !hoy.length || fin.has(hoy[hoy.length - 1].k);
+}
+// Encaje: reparte las sedes que quedan en filas y columnas con el mayor tamaño 16:9 posible, sin huecos
+function layout() {
+  const vis = [...g.querySelectorAll('.t')].filter(t => t.style.display !== 'none'), n = vis.length;
+  let m = document.getElementById('acab');
+  if (!n) { if (!m) g.insertAdjacentHTML('beforeend', '<div id="acab">Han terminado todos los partidos</div>'); return; }
+  if (m) m.remove();
+  if (innerWidth <= 700) return;
+  const gap = 3, W = g.clientWidth, H = g.clientHeight; let best = 0;
+  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1)) / r * 16 / 9); if (w > best) best = w; }
+  const w = Math.floor(best), h = Math.floor(best * 9 / 16);
+  vis.forEach(t => { t.style.width = w + 'px'; t.style.height = h + 'px'; });
+}
+addEventListener('resize', layout);
+function tick() {
+  const now = new Date(), hhmm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  document.getElementById('clock').textContent = hhmm;
+  S.forEach(([c, n, o]) => {
+    document.getElementById('h' + c).textContent = hhmm;
+    const t = document.getElementById('t' + c), off = acabada(c, now), p = off ? null : pick(c, now), k = off ? 'fin' : (p ? p.v : '');
+    t.style.display = off ? 'none' : '';
+    if (cur[c] !== k) {
+      cur[c] = k;
+      t.querySelectorAll('iframe,.none,.yt').forEach(e => e.remove());
+      if (off) {}
+      else if (p) {
+        const f = document.createElement('iframe'); f.src = `https://www.youtube.com/embed/${p.v}?autoplay=1&mute=1&playsinline=1&rel=0`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; t.prepend(f); }
+      else t.insertAdjacentHTML('afterbegin', '<div class="none">Sin partido hoy</div>');
+    }
+  });
+  layout();
+}
+leerEstado().then(tick); setInterval(() => leerEstado().then(tick), 20000);
+// Botón «Todos en directo»: recarga los 5 reproductores, que vuelven a arrancar solos en el punto en vivo
+function aDirecto() {
+  document.querySelectorAll('.t iframe').forEach(f => { const u = new URL(f.src); u.searchParams.set('r', Date.now()); f.src = u.href; });
+}
+document.getElementById('vivo').addEventListener('click', aDirecto);
+// Al volver a esta pestaña o ventana (el navegador los pausa al salir), se ponen en directo solos
+let fuera = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) fuera = Date.now(); else if (fuera && Date.now() - fuera > 3000) aDirecto(); });
+// Si cambio la página en el PC, se recarga sola
+let firma = null;
+setInterval(async () => { try { const t = await (await fetch(location.href, { cache: 'no-store' })).text(); if (firma && t !== firma) location.reload(); firma = t; } catch (e) {} }, 30000);
+}
+</script></body></html>
+<!-- v 20261220-100029 -->
