@@ -90,7 +90,7 @@ const W={
 };
 const D={};for(const c in W)D[c]=W[c].map(s=>s.replace(/\u00ad/g,'').split('|'));
 const TN=['Con cebolla','Sin cebolla','Los cuñaos','Las vecinas'],TC=['#ffcf24','#6fe3d2','#ff9ec4','#c4ec6a','#ffb067','#b9c6ff','#f3e29a','#9fe08e'];
-const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const loc=['localhost','127.0.0.1'].includes(location.hostname),tb=loc&&new URLSearchParams(location.search).get('b');if(tb)BR.unshift(tb);
 /* ---------- utilidades ---------- */
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),rnd=n=>Math.floor(Math.random()*n);
@@ -122,7 +122,8 @@ const listen=(c,t,f)=>{const sub=()=>c.subscribe(t);c.on('connect',sub);sub();c.
 async function openNet(){
   await mlib();await lib('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','qrcode');
   const b0=S.code?[AB.indexOf(S.code[0])]:BR.map((_,i)=>i);
-  for(const b of b0){try{mq=await conn(BR[b]);if(!S.code)S.code=AB[b]+Array.from({length:5},()=>AB[rnd(AB.length)]).join('');break}catch{}}
+  const [b,c]=await Promise.any(b0.map(b=>conn(BR[b]).then(c=>{if(mq){c.end(true);throw 0}mq=c;return[b,c]})));
+  if(!S.code)S.code=AB[b]+Array.from({length:5},()=>AB[rnd(AB.length)]).join('');
   if(!mq)throw 0;
   listen(mq,topic(S.code,'c'),hostMsg);
 }
@@ -329,7 +330,7 @@ function begin(net){
   up(net);
 }
 async function up(net){
-  wake();
+  wake();mq=null;
   if(net){ui={scr:'wait',t:S.code?'Volviendo a abrir la sala…':'Abriendo la sala…'};draw(true);const old=S.code;
     try{await openNet()}catch{ui={scr:'game'};mq=null;if(!old)S.code=null;sync();return say(old?'No hay conexión con la sala. Recarga la página para reintentar.':'No se ha podido abrir la sala. Revisa internet; mientras, podéis jugar con este móvil.')}}
   ui={scr:'game'};tut1();sync();
