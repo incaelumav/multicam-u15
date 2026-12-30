@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Gestazo</title>
-<meta name="claude:search" content="Juego de mímica en español para fiestas, por equipos o todos contra todos. Una máquina con ojos se traga cuatro cartas mientras un jugador hace gestos y los demás adivinan memes, películas, objetos y cosas de España. Tiene sala con código QR, modo de un solo móvil y estadísticas por sesión. Parecido a un juego de charadas o de adivinar palabras con temporizador.">
+<meta name="claude:search" content="Juego de mímica en español para fiestas, por equipos o todos contra todos. Una máquina con ojos se traga cuatro cartas mientras un jugador hace gestos y los demás adivinan memes, películas, objetos y cosas de España. Tiene sala con código QR, modo de un solo móvil tutorial interactivo y estadísticas por sesión. Parecido a un juego de charadas o de adivinar palabras con temporizador.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1a45c8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
@@ -153,7 +153,7 @@ async function join(code,name){
   sv('name',name);try{sessionStorage.setItem('gz.in',code)}catch{}
   ls=0;const st=Date.now();
   const hi=()=>mq.publish(topic(code,'c'),JSON.stringify({t:'hi',id:me,name}));
-  listen(mq,topic(code,'s'),m=>{if(!m||!Array.isArray(m.players))return;const fresh=!S;ls=Date.now();if(S&&!m.players.some(p=>p.id===me)&&m.kick===me){return leave('El anfitrión te ha sacado de la sala.')}t0=Date.now()-(m.el||0);delete m.el;S=m;ui.scr='game';if(fresh){wake()}draw()});
+  listen(mq,topic(code,'s'),m=>{if(!m||!Array.isArray(m.players))return;const fresh=!S;ls=Date.now();if(S&&!m.players.some(p=>p.id===me)&&m.kick===me){return leave('El anfitrión te ha sacado de la sala.')}t0=Date.now()-(m.el||0);delete m.el;const was=S?.turn?.n;S=m;if(fresh){wake();ui={scr:'game'};tut1()}if(ui.scr==='stats'&&S.turn?.pid===me&&S.turn.n!==was)ui.scr='game';draw()});
   hi();clearInterval(joinT);let n=0;joinT=setInterval(()=>{n++;if(!S||n%4===0)hi();const lost=S?Date.now()-ls>13000:Date.now()-st>12000;if(lost)$('msg').textContent=S?'Sin señal del anfitrión. Reintentando…':'Esa sala no responde. ¿Está abierta en el móvil anfitrión?';else if(/^Sin señal|^Esa sala/.test($('msg').textContent))$('msg').textContent=''},2000);
 }
 function leave(t){clearInterval(joinT);mq?.end(true);mq=null;role=null;S=null;try{sessionStorage.removeItem('gz.in')}catch{}history.replaceState(null,'',location.pathname+location.search);ui={scr:'home'};draw(true);if(t)say(t)}
@@ -237,6 +237,16 @@ function vStats(games,title,ctl){
 }
 const curGames=()=>role==='guest'?S.stats?.games||[]:ui.sel==='*'?SE.flatMap(s=>s.games):(SE.find(s=>s.id===ui.sel)?.games||[]);
 const curName=()=>role==='guest'?S.sname:ui.sel==='*'?'Todas las sesiones':SE.find(s=>s.id===ui.sel)?.name||'Estadísticas';
+/* ---------- tutorial ---------- */
+const tut1=()=>{if(!ld('tut',0))ui={scr:'tut',st:0,tb:'game'}};
+const TU=()=>{const cards=(y,w)=>mach(y.map((v,i)=>`<div class="k" style="transform:translateY(${v}px)"><b>${i+1}</b>${w?.[i]||''}</div>`).join(''));return[
+  ['Haz el gesto y que lo adivinen',cards([8,30,14,44]),'Cuando te toca, tienes 4 cartas. Tú haces mímica y tu equipo grita lo que cree que es. Si jugáis sin equipos, adivinan todos los demás.'],
+  ['Elige: fácil o difícil',`<section class="c"><p class="s">Pruébalo, toca una:</p><div class="op"><button data-a="tpick" data-v="0" class="${ui.tp===0?'on':''}"><b>Botijo</b>1 punto</button><button data-a="tpick" data-v="1" class="${ui.tp===1?'on':''}"><b>El Camino de Santiago</b>3 puntos</button></div>${ui.tp==null?'':`<p><b>${ui.tp?'¡Valiente! 3 puntos si la aciertan.':'A lo seguro. 1 punto si la aciertan.'}</b></p>`}</section>`,'Cada carta trae dos palabras y eliges una. También decides el orden y puedes cambiar una carta por turno.'],
+  ['El Tragón tiene hambre',cards([100,58,4,4]),'Se come las cartas de una en una, empezando por la número 1. La que se traga ya no puntúa. Si te atascas con una, pasa a otra y vuelve luego.'],
+  ['Salva la carta',`<button class="w ${ui.tg?'ok':''}" data-a="tgrab"><span class="nu">1</span><span class="x"><span class="f">Croqueta</span><small>${ui.tg?'¡Salvada!, 1 punto':'Toca cuando la acierten'}</small></span></button>`,ui.tg?'¡Eso es! Esa carta ya es tuya.':'En cuanto tu equipo la acierte, toca la palabra. Pruébalo ahora. Los rivales también la ven en su móvil y pueden tocarla por ti.'],
+  ['Lo que no vale',cards([4,4,4,4],['Hablar','Hacer ruidos','Señalar cosas','Dibujar letras']),'Solo gestos. Al acabar el turno, si alguien ha tocado una carta sin querer, se corrige tocándola otra vez.'],
+  role==='host'?['Tú eres el anfitrión',cards([20,8,30,14]),(S?.code?'Enseña el QR para que entren los demás y deja el juego abierto en tu móvil, porque la partida va en él. Quien no tenga móvil se añade a mano.':'Añade los nombres de todos y os vais pasando este móvil.')+' Cuando estéis, toca «¡Empezar!».']:['Ya sabes jugar',cards([20,8,30,14]),'Cuando sea tu turno, tu móvil te avisará con «Ver mis cartas». Mientras tanto, a gritar respuestas.']
+]};
 /* ---------- vistas ---------- */
 const face=(m='')=>`<svg viewBox="0 0 420 190" role="img" aria-label="El Tragón, la máquina que se come las cartas"><path d="M22 14h376q14 0 14 16v112q0 34-34 34H42q-34 0-34-34V30q0-16 14-16z" fill="#ec3d2f"/><path d="M412 60v82q0 34-34 34H42q-22 0-30-16 170 14 330-20 50-14 70-80z" fill="#b8241a"/><rect x="0" y="0" width="420" height="26" rx="13" fill="#ffcf24"/><rect x="30" y="7" width="360" height="10" rx="5" fill="#101a45"/><path d="M48 176h44v14H48zM328 176h44v14h-44z" fill="#101a45"/><ellipse cx="138" cy="70" rx="34" ry="32" fill="#fff"/><ellipse cx="282" cy="70" rx="34" ry="32" fill="#fff"/><g class="pu" fill="#101a45"><circle cx="138" cy="62" r="14"/><circle cx="282" cy="62" r="14"/></g><path d="M100 40l66-8M320 40l-66-8" stroke="#101a45" stroke-width="10" stroke-linecap="round"/><path d="M96 112q114 24 228 0-8 54-114 54T96 112z" fill="#101a45"/><path d="M150 152q58-26 120 0-24 14-60 14t-60-14z" fill="#ff9ec4"/><path d="M118 116l24 4-9 17zM278 120l24-4-15 21z" fill="#fff"/><path d="M172 98q19-12 38 0 19-12 38 0 10 6 22-2-10 20-38 16-14-2-22-8-8 6-22 8-28 4-38-16 12 8 22 2z" fill="#101a45"/><circle cx="374" cy="106" r="12" fill="#ffcf24"/><circle cx="46" cy="106" r="12" fill="#6fe3d2"/>${m}</svg>`;
 const mach=(k,cl='')=>`<div class="mq ${cl}"><div class="sl">${k}</div>${face()}</div>`;
@@ -254,8 +264,9 @@ home(){
   <button class="p" data-a="room">Crear sala con QR</button><button data-a="solo">Jugar con un solo móvil</button></section>
   <section class="c"><h3>¿Te han pasado un código?</h3><div class="r n"><input id="jc" class="x" maxlength="6" placeholder="Código" autocapitalize="characters" autocomplete="off" aria-label="Código de sala"><button data-a="code">Entrar</button></div></section>
   <button class="g" data-a="stats">Estadísticas</button>
-  <section class="c"><h3>Cómo se juega</h3><p>Te salen 4 cartas. En cada una eliges la palabra fácil (1 punto) o la difícil (3 puntos) y decides el orden.</p><p>Haces gestos, sin hablar, sin sonidos y sin señalar objetos. Cuando la aciertan, tocas la palabra para salvarla. El Tragón se come una carta cada pocos segundos, y la que se traga no puntúa.</p><p>Si te atascas, salta a otra carta y vuelve luego. Al final del turno se puede corregir cualquier despiste.</p></section>`},
+  <section class="c"><h3>Cómo se juega</h3><p>Te salen 4 cartas. En cada una eliges la palabra fácil (1 punto) o la difícil (3 puntos) y decides el orden.</p><p>Haces gestos, sin hablar, sin sonidos y sin señalar objetos. Cuando la aciertan, tocas la palabra para salvarla. El Tragón se come una carta cada pocos segundos, y la que se traga no puntúa.</p><p>Si te atascas, salta a otra carta y vuelve luego. Al final del turno se puede corregir cualquier despiste.</p><button data-a="tut">Ver el tutorial</button></section>`},
 join(){return`<div class="mid"><h1>Gestazo</h1></div>${mach([1,2,3,4].map(i=>`<div class="k" style="transform:translateY(${i*13}px)"><b>?</b></div>`).join(''),'home')}<section class="c"><h2>Sala ${E(ui.code)}</h2><label>¿Cómo te llamas?<input id="jn" maxlength="16" value="${E(ld('name',''))}" autocomplete="nickname"></label><p class="s">Usa siempre el mismo nombre y tus estadísticas se irán sumando.</p><button class="p" data-a="join">Entrar a jugar</button></section><button class="g" data-a="home">Ir al inicio</button>`},
+tut(){const t=TU(),i=ui.st,[a,b,c]=t[i],z=i===t.length-1;return`<div class="r n"><span class="x">Tutorial, ${i+1} de ${t.length}</span><button class="g" data-a="tend">${z?'Cerrar':'Saltar'}</button></div><h2 class="mid">${a}</h2>${b}<p style="font-size:18px" class="mid">${c}</p><button class="p" data-a="${z?'tend':'tnext'}">${z?'¡A jugar!':'Siguiente'}</button>${i?'<button class="g" data-a="tprev">Anterior</button>':''}`},
 wait(){return`<div class="mid" style="padding-top:30px"><h2>${E(ui.t)}</h2></div>${mach('','home')}`},
 stats(){
   const g=curGames(),ctl=role==='guest'?'':(ui.sel!=='*'&&ui.sel!==S?.sid&&ui.sel?`<button data-a="del">${ui.del?'¿Seguro? Toca otra vez para borrarla':'Borrar esta sesión'}</button>`:'');
@@ -267,12 +278,12 @@ lobby(){
   const row=p=>`<div class="pl ${p.on?'':'off'}">${av(p)}<b class="x">${E(p.name)}${p.id===(h?'h':me)?' (tú)':''}${p.on?'':', desconectado'}</b>${h?`${c.teams>1?`<button data-a="mv" data-v="${E(p.id)}">Cambiar</button>`:''}${p.id==='h'?'':`<button data-a="kick" data-v="${E(p.id)}" aria-label="Quitar a ${E(p.name)}">Quitar</button>`}`:''}</div>`;
   o+=`<section class="c"><div class="r n"><h3 class="x">Jugadores (${S.players.length})</h3>${h&&c.teams>1?'<button data-a="mix">Mezclar</button>':''}</div>${c.teams===1?`<div>${S.players.map(row).join('')}</div>`:Array.from({length:c.teams},(_,t)=>`<div><div class="r n" style="background:${TC[t]};border-radius:12px;padding:6px 12px"><b class="f x" style="font-size:19px">${TN[t]}</b>${!h&&P(me)?.t!==t?`<button data-a="myteam" data-v="${t}">Unirme</button>`:''}</div>${S.players.filter(p=>p.t===t).map(row).join('')||'<p class="s" style="padding:8px">Nadie todavía</p>'}</div>`).join('')}
   ${h?`<div class="r n"><input id="an" class="x" maxlength="16" placeholder="Nombre" aria-label="Nombre del jugador nuevo" autocomplete="off"><button data-a="addp">Añadir</button></div><p class="s">${S.code?'Quien no tenga móvil se añade aquí y juega con el tuyo.':'Os iréis pasando este móvil.'}</p>`:''}</section>`;
-  if(!h)return o+`<p class="mid f" style="font-size:22px">Esperando a que el anfitrión empiece</p><button class="g" data-a="stats">Estadísticas</button><button class="g" data-a="leave">Salir de la sala</button>`;
+  if(!h)return o+`<p class="mid f" style="font-size:22px">Esperando a que el anfitrión empiece</p><button class="g" data-a="tut">Cómo se juega</button><button class="g" data-a="stats">Estadísticas</button><button class="g" data-a="leave">Salir de la sala</button>`;
   o+=`<button class="p" data-a="start">¡Empezar!</button><section class="c"><h3>Equipos</h3>${seg('nt',c.teams,[[1,'Sin equipos'],[2,'2'],[3,'3'],[4,'4']])}<h3>${c.teams>1?'Turnos por equipo':'Turnos por persona'}</h3>${seg('nr',c.rounds,[[2,'2'],[3,'3'],[4,'4'],[6,'6'],[8,'8']])}<h3>Hambre del Tragón</h3>${seg('ns',c.secs,[[20,'Poca, 20 s'],[14,'Normal, 14 s'],[9,'Mucha, 9 s']])}<h3>Categorías</h3><div class="r">${Object.keys(D).map(k=>`<button data-a="cat" data-v="${E(k)}" class="${c.cats.includes(k)?'on':''}" aria-pressed="${c.cats.includes(k)}">${k}</button>`).join('')}</div>
   <details ${ui.own?'open':''} id="od"><summary>Vuestras palabras y bromas internas (${(c.own||[]).length})</summary><textarea id="ow" rows="5" placeholder="Una por línea" aria-label="Palabras propias, una por línea">${E((c.own||[]).join('\n'))}</textarea><p class="s">Saldrán como palabra difícil, 3 puntos.</p><button data-a="own">Guardar palabras</button></details></section>
-  <button class="g" data-a="stats">Estadísticas</button><button class="g" data-a="close">Cerrar la sesión</button>`;return o},
+  <button class="g" data-a="tut">Cómo se juega</button><button class="g" data-a="stats">Estadísticas</button><button class="g" data-a="close">Cerrar la sesión</button>`;return o},
 ready(){const p=P(S.turn.pid),m=mine(S.turn.pid),h=role==='host';
-  return`<div class="r n"><span class="x">Turno ${S.turn.n+1} de ${S.cfg.rounds*S.teams.length}</span>${top_()}</div>${score()}${mach('')}<div class="mid"><p style="font-size:18px">${m&&(p?.man||S.take)?'Pasadle este móvil a':'Le toca a'}</p><h1 style="font-size:46px;overflow-wrap:anywhere">${E(p?.name)}</h1><p>${S.free?'Los demás adivinan':'Adivina el equipo '+E(S.teams[S.turn.ti].name)}</p></div>${m?`<button class="p" data-a="reveal">Ver mis cartas</button>`:`<p class="mid">${E(p?.name)} tiene que tocar «Ver mis cartas» en su móvil.</p>`}${h?hostb(!m):''}`},
+  return`<div class="r n"><span class="x">Turno ${S.turn.n+1} de ${S.cfg.rounds*S.teams.length}</span>${top_()}</div>${score()}${mach('')}<div class="mid"><p style="font-size:18px">${m&&(p?.man||S.take)?'Pasadle este móvil a':'Le toca a'}</p><h1 style="font-size:46px;overflow-wrap:anywhere">${E(p?.name)}</h1><p>${S.free?'Los demás adivinan':'Adivina el equipo '+E(S.teams[S.turn.ti].name)}</p></div>${m?`<button class="p" data-a="reveal">Ver mis cartas</button>`:`<p class="mid">${E(p?.name)} tiene que tocar «Ver mis cartas» en su móvil.</p>`}<button class="g" data-a="tut">Cómo se juega</button>${h?hostb(!m):''}`},
 prep(){const T=S.turn,p=P(T.pid);if(!mine(T.pid))return`${score()}${mach('')}<div class="mid"><h2>${E(p?.name)} está eligiendo sus cartas</h2><p>Preparaos para ${guess()?'adivinar':'vigilar que no hable'}.</p></div>${role==='host'?hostb(true):''}`;
   return`<div><h2>Elige qué vas a hacer</h2><p>El Tragón se come primero la de arriba. Que no miren los de tu equipo.</p></div>${T.cards.map((c,i)=>`<section class="c" style="padding:12px;gap:8px"><div class="r n"><span class="nu">${i+1}</span><span class="x s">${E(c.c)}</span>${T.swap?`<button data-a="swap" data-v="${i}" class="s">Cambiar</button>`:''}${i?`<button data-a="up" data-v="${i}" aria-label="Subir la carta ${i+1}">Subir</button>`:''}</div><div class="op"><button data-a="pe" data-v="${i}" class="${c.pick==='e'?'on':''}" aria-pressed="${c.pick==='e'}"><b>${E(c.e)}</b>1 punto</button><button data-a="ph" data-v="${i}" class="${c.pick==='h'?'on':''}" aria-pressed="${c.pick==='h'}"><b>${E(c.h)}</b>3 puntos</button></div></section>`).join('')}<button class="p" data-a="go">¡Que empiece!</button><p class="mid s">${T.swap?'Puedes cambiar una carta por turno.':'Ya has cambiado una carta.'} Deja el móvil a mano para ir salvando.</p>`},
 play(){const T=S.turn,g=guess(),p=P(T.pid);
@@ -291,7 +302,7 @@ function draw(force){
   const v=ui.scr==='game'?S.phase:ui.scr,h=V[v]();
   if(S?.turn&&ui.scr==='game'){const st=S.turn.cards.map(c=>c.st);if(prev?.n===S.turn.n&&S.phase!=='prep')st.forEach((s,i)=>{if(s!==prev.st[i]&&prev.ph==='play')snd[s]?.()});if(prev&&prev.ph!=='ready'&&S.phase==='ready')navigator.vibrate?.(60);prev={n:S.turn.n,st,ph:S.phase}}
   else if(S?.phase==='end'&&prev?.ph!=='end'){snd.win();prev={ph:'end'}}
-  const key=v+(v==='lobby'||v==='ready'||v==='play'?'':(S?.turn?.n??''));
+  const key=v+(v==='tut'?ui.st:'')+(v==='lobby'||v==='ready'||v==='play'?'':(S?.turn?.n??''));
   if(h===last&&!force)return;const same=draw.k===key;draw.k=key;last=h;
   const a=$('app'),keep={},f=document.activeElement,fi=same&&f?.id,ss=fi&&f.selectionStart,od=same&&[...a.querySelectorAll('details')].map(d=>d.open);
   if(same)a.querySelectorAll('input,textarea').forEach(e=>keep[e.id]=e.value);
@@ -321,7 +332,7 @@ async function up(net){
   wake();
   if(net){ui={scr:'wait',t:S.code?'Volviendo a abrir la sala…':'Abriendo la sala…'};draw(true);const old=S.code;
     try{await openNet()}catch{ui={scr:'game'};mq=null;if(!old)S.code=null;sync();return say(old?'No hay conexión con la sala. Recarga la página para reintentar.':'No se ha podido abrir la sala. Revisa internet; mientras, podéis jugar con este móvil.')}}
-  ui={scr:'game'};sync();
+  ui={scr:'game'};tut1();sync();
 }
 const csv=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},r=[['Fecha','Partida','Jugador','Equipo','Palabra','Categoría','Puntos posibles','Acertada']];curGames().forEach((g,i)=>g.turns.forEach(t=>t.k.forEach(k=>r.push([day(g.at),i+1,t.p,t.t,k[0],k[1],k[2],k[3]?'Sí':'No']))));return'\ufeff'+r.map(x=>x.map(q).join(';')).join('\r\n')};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);say('Copiado')}catch{say('Este navegador no deja copiar.')}};
@@ -332,6 +343,9 @@ const L={
   code(){const c=$('jc').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==6||!BR[AB.indexOf(c[0])])return say('El código tiene 6 letras. Revísalo.');if(!hosted)return say('Las salas funcionan desde la web del juego, no desde esta vista.');ui={scr:'join',code:c};draw(true)},
   join(){const n=clip($('jn').value,16);if(!n){$('jn').focus();return say('Pon tu nombre para entrar.')}join(ui.code,n)},
   home(){leave()},leave(){leave()},
+  tut(){ui.tb=ui.scr;ui.scr='tut';ui.st=0;ui.tp=null;ui.tg=0;draw(true)},
+  tnext(){ui.st++;draw(true)},tprev(){ui.st--;draw(true)},tend(){sv('tut',1);ui.scr=ui.tb;draw(true)},
+  tgrab(){if(!ui.tg)snd.ok();ui.tg=1;draw(true)},tpick(v){ui.tp=+v;snd.n();draw(true)},
   stats(){ui.bk=ui.scr;ui.scr='stats';ui.sel=S?.sid||'*';ui.del=0;draw(true)},back(){ui.scr=ui.bk;draw(true)},
   del(){if(!ui.del){ui.del=1;return draw(true)}SE=SE.filter(s=>s.id!==ui.sel);sv('sessions',SE);ui.sel='*';ui.del=0;draw(true)},
   addp(){const v=$('an').value;$('an').value='';send('add',v);$('an')?.focus()},
@@ -343,7 +357,7 @@ const L={
   copy(){const{rows}=stat(curGames());copy(`Gestazo: ${curName()}\n`+rows.map((r,i)=>`${i+1}. ${r.n}: ${r.pt} pt, ${pc(r)} % de acierto`).join('\n'))},
   csv(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='gestazo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 };
-addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;if(L[a])return L[a]();send(a,/^\d+$/.test(v)?+v:v)});
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;if(L[a])return L[a](v);send(a,/^\d+$/.test(v)?+v:v)});
 addEventListener('change',e=>{if(e.target.id==='ss'){ui.sel=e.target.value;ui.del=0;draw(true)}});
 addEventListener('keydown',e=>{if(e.key!=='Enter')return;const a={an:'addp',jc:'code',jn:'join'}[e.target.id];if(a)L[a]()});
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&role){wake();if(role==='host')sync()}});
